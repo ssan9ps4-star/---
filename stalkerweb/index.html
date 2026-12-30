@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тоннели Зоны v1.0</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/clan.css?v=3">
+  <link rel="stylesheet" href="events/winter/winter.css">
+    <link rel="stylesheet" href="events/winter/winterBoss.css">
+
+
+
+
+  <!-- Шрифт Rajdhani для атмосферы -->
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+</head>
+<body>
+  <div id="app">
+    
+    <!-- =========================================================
+         ВЕРХНЯЯ ПАНЕЛЬ (HUD)
+    ========================================================== -->
+    <header class="topbar">
+      <!-- Левый виджет: Единый профиль (Аватар + Уровень + Ник + Опыт) -->
+      <div class="hud-left-col">
+        <div class="hud-profile">
+          <div class="avatar" id="heroAvatar" title="Открыть снаряжение">
+            <div class="avatar-doll-crop" id="avatarDollWrap">
+              <img class="avatar-base-img" src="assets/img/chars/gg_base.png" alt="Сталкер" draggable="false" />
+            </div>
+            <span class="avatar-lvl-badge" id="lvlDisplay">1</span>
+          </div>
+          
+          <div class="hud-profile__data">
+            <div class="hud-profile__top">
+              <span class="profile-name nickname-edit" id="nicknameDisplay" title="Изменить позывной">Ворон</span>
+            </div>
+
+            <div class="hud-xp">
+              <div class="hud-xp__meta">
+                <span class="xp-lbl">ОПЫТ</span>
+                <span class="xp-val" id="xpVal">0/100 XP</span>
+              </div>
+              <div class="xp-bar">
+                <div class="xp-fill" id="xpFill" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правый виджет: Ресурсы -->
+      <div class="hud-resources">
+        <div class="res-pill rub" title="Рубли">
+          <span class="ic">₽</span>
+          <span class="val" id="rubVal">100</span>
+        </div>
+        
+        <div class="res-pill tok" title="Жетоны">
+          <span class="ic">🎫</span>
+          <span class="val" id="tokVal">0</span>
+        </div>
+        
+        <div class="res-pill rep" title="Репутация">
+          <span class="ic">⭐</span>
+          <span class="val" id="repVal">0</span>
+        </div>
+
+        <button class="res-pill" id="soundToggleBtn" title="Звук костра" style="cursor:pointer; color:#e7f7c8;">🔊</button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         ИГРОВАЯ СЦЕНА (ЛАГЕРЬ И ЛОКАЦИИ)
+    ========================================================== -->
+    <main class="stage-area">
+      <div class="scene-wrap" id="sceneWrap">
+        <script>
+          (function() {
+            try {
+              const raw = localStorage.getItem('stalker_save_v2');
+              if (!raw) return;
+              const s = JSON.parse(raw);
+              const w = document.getElementById('sceneWrap');
+              if (!w) return;
+
+              const locBgMap = {
+                cordon_dogs:    { cls: 'is-outpost', bg: 'assets/img/bg/bg_embankment.png' },
+                metro_tunnel:   { cls: 'is-tunnel',  bg: 'assets/img/bg/bg_tunnel_base.png' },
+                collectors:     { cls: 'is-tunnel',  bg: 'assets/img/bg/bg_cordon.jpg' },
+                dead_avenue:    { cls: 'is-tunnel',  bg: 'assets/img/bg/bg_cordon.jpg' },
+                anomalous_park: { cls: 'is-tunnel',  bg: 'assets/img/bg/bg_cordon.jpg' },
+                great_library:  { cls: 'is-tunnel',  bg: 'assets/img/bg/bg_cordon.jpg' },
+                chimera_lair:   { cls: 'is-tunnel',  bg: 'assets/img/bg/bg_boss1.jpg' }
+              };
+
+              const screenToLoc = {
+                outpost: 'cordon_dogs',
+                tunnel:  'metro_tunnel'
+              };
+
+              const targetLoc = screenToLoc[s.activeScreen] || s.currentLocationId;
+              const preset = locBgMap[targetLoc];
+              if (preset) {
+                w.classList.add(preset.cls);
+                w.style.backgroundImage = 'url("' + preset.bg + '")';
+              }
+            } catch (e) {}
+          })();
+        </script>
+
+        <!-- Квестовый НПС у палатки -->
+        <div class="quest-npc-wrap" id="questNpcWrap">
+          <div class="quest-npc-tooltip">Коршун</div>
+          <img class="quest-npc-img" src="assets/img/chars/quest_npc_start.png" alt="НПС" draggable="false">
+        </div>
+
+        <!-- Затемнение фона и окно диалога с НПС -->
+        <div class="npc-dialog-backdrop hidden" id="npcDialogBackdrop"></div>
+
+        <div class="npc-dialog-box hidden" id="npcDialogBox" aria-hidden="true">
+          <div class="npc-dialog-box__header">
+            <span class="npc-dialog-box__name" id="npcDialogName">Имя НПС</span>
+            <button class="npc-dialog-box__close" id="npcDialogClose" title="Закончить разговор">✕</button>
+          </div>
+          
+          <div class="npc-dialog-box__text" id="npcDialogText">
+            Здорово, сталкер. Есть разговор, подойди поближе.
+          </div>
+          
+          <div class="npc-dialog-box__actions" id="npcDialogActions">
+            <button class="btn sm primary" id="npcDialogBtnQuest">Есть какая работа?</button>
+            <button class="btn sm" id="npcDialogBtnBye">Бывай</button>
+          </div>
+        </div>
+
+        <canvas id="campfireCanvas" class="campfire-canvas" aria-hidden="true"></canvas>
+
+        <div class="hero-shadow"></div>
+        
+        <!-- КОНТЕЙНЕР БУМАЖНОЙ КУКЛЫ В ЛАГЕРЕ -->
+        <div class="hero-doll-wrap" id="heroDollWrap">
+          <img class="hero-img clickable" id="heroImg" src="assets/img/chars/gg_base.png" alt="Сталкер" draggable="false" />
+        </div>
+        
+        <div class="hero-tooltip" id="heroTooltip">Нажми, чтобы открыть снаряжение</div>
+        
+        <!-- Боковое меню -->
+        <nav class="sidenav" id="sideNav"></nav>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         НИЖНЯЯ ПАНЕЛЬ И УВЕДОМЛЕНИЯ
+    ========================================================== -->
+    <footer class="bottombar">
+      <div class="squad-strip" id="squadStrip"></div>
+    </footer>
+
+    <div class="toasts" id="toasts"></div>
+
+    <!-- =========================================================
+         ОВЕРЛЕЙ ДЛЯ ВКЛАДОК
+    ========================================================== -->
+    <div class="overlay" id="overlay">
+      <div class="overlay-header">
+        <div class="overlay-title" id="overlayTitle">Меню</div>
+        <button class="overlay-close" id="overlayCloseBtn">✕</button>
+      </div>
+      <div class="overlay-body" id="overlayBody"></div>
+    </div>
+    <!-- =========================================================
+         МОДАЛКА ТОРГОВЦА (СИДОРОВИЧ)
+    ========================================================== -->
+    <div class="trader-modal hidden" id="trader-modal" aria-hidden="true">
+      <div class="trader-modal__backdrop"></div>
+      <div class="trader-modal__window">
+        <button class="trader-modal__close" id="trader-modal-close">✕</button>
+        <div class="trader-modal__header">
+          <span>Тоннели Зоны // PDA v1.0</span>
+          <span class="pda-signal">📶 ONLINE</span>
+        </div>
+        <div class="trader-modal__body">
+          <div class="trader-col--left">
+            <div class="trader-portrait">
+              <img src="assets/img/chars/trader.png" alt="Сидорович">
+              <div class="trader-name">Сидорович</div>
+              <div class="trader-rank">Бартер-мастер</div>
+            </div>
+            <div class="trader-dialog">
+              <div class="dialog-label">ДИАЛОГ:</div>
+              <div class="dialog-text" id="trader-dialog-text">Здорово, сталкер. Что нужно?</div>
+            </div>
+            <div class="trader-tokens">
+              <div class="tokens-label">ВАШИ РУБЛИ:</div>
+              <div class="tokens-value" id="trader-tokens-value">0</div>
+            </div>
+          </div>
+          <div class="trader-col--right">
+            <div class="shop-filters" id="shop-filters">
+              <button class="filter-btn active" data-filter="all">ВСЁ</button>
+              <button class="filter-btn" data-filter="weapon">ОРУЖИЕ</button>
+              <button class="filter-btn" data-filter="armor">БРОНЯ</button>
+              <button class="filter-btn" data-filter="consumable">РАСХОДНИКИ</button>
+            </div>
+            <div class="shop-shelf" id="shop-shelf"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <!-- =========================================================
+         МОДАЛКА ПЕРСОНАЖА И РЮКЗАКА (ЕДИНЫЙ ТЕРМИНАЛ)
+    ========================================================== -->
+    <div id="char-modal" class="char-modal hidden" aria-hidden="true">
+      <div class="char-modal__backdrop"></div>
+      <div class="char-modal__window char-modal__window--wide">
+        
+        <!-- Шапка окна -->
+        <div class="char-modal__header">
+          <div class="char-modal__title">
+            <span>🕵️ СНАРЯЖЕНИЕ И РЮКЗАК</span>
+            <span class="lvl-badge" id="charModalLvl">Ур. 1</span>
+            <span class="preview-badge hidden" id="charPreviewBadge">👁️ ПРИМЕРКА</span>
+          </div>
+          <button class="overlay-close" id="char-modal-close" title="Закрыть">✕</button>
+        </div>
+
+        <!-- Тело окна (3 колонки: Кукла | Рюкзак | Осмотр) -->
+        <div class="char-modal__body char-modal__body--three">
+          
+          <!-- Левая колонка: Манекен + Слоты по бокам + Статы -->
+          <div class="char-col-left">
+            <div class="char-doll-stage">
+              <div class="char-slots-col char-slots-col--left">
+                <div class="char-slot-zone" data-slot="head"></div>
+                <div class="char-slot-zone" data-slot="chest"></div>
+              </div>
+
+              <div class="char-sprite-wrap">
+                <img class="char-sprite" src="assets/img/chars/gg_base.png" alt="Сталкер">
+              </div>
+
+              <div class="char-slots-col char-slots-col--right">
+                <div class="char-slot-zone" data-slot="weapon"></div>
+                <div class="char-slot-zone" data-slot="legs"></div>
+              </div>
+            </div>
+
+            <div class="char-hp-bar-wrap" id="charHpBarWrap"></div>
+            <div class="char-stats-mini"></div>
+          </div>
+
+          <!-- Центральная колонка: Сетка рюкзака со стеками и фильтрами -->
+          <div class="char-col-center"></div>
+
+          <!-- Правая колонка: Осмотр выбранного предмета -->
+          <div class="char-col-right"></div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         МОДАЛКА ПОВЫШЕНИЯ УРОВНЯ
+    ========================================================== -->
+    <div id="lvlup-modal" class="lvlup-modal hidden" aria-hidden="true">
+      <div class="lvlup-modal__backdrop"></div>
+      <div class="lvlup-modal__window">
+        <div class="lvlup-modal__badge">⚡ НОВЫЙ УРОВЕНЬ</div>
+        <div class="lvlup-modal__title" id="lvlupTitle">Уровень повышен до 2!</div>
+        
+        <div class="lvlup-modal__doll-wrap" id="lvlupDollWrap">
+          <img class="char-sprite" src="assets/img/chars/gg_base.png" alt="Сталкер" draggable="false">
+        </div>
+
+        <div class="lvlup-modal__rewards" id="lvlupRewards"></div>
+        <button class="btn primary full" id="lvlupCloseBtn">Продолжить</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         МОДАЛКА СМЕНЫ НИКА (ПОЗЫВНОГО)
+    ========================================================== -->
+    <div id="nicknameModal" class="nickname-modal hidden" aria-hidden="true">
+      <div class="nickname-modal__window">
+        <div class="nickname-modal__title">✏️ Смена позывного</div>
+        <input type="text" class="nickname-modal__input" maxlength="18" placeholder="Введите новый позывной..." />
+        <div class="nickname-modal__hint">От 2 до 18 символов</div>
+        <div class="nickname-modal__buttons">
+          <button class="btn" id="nicknameCancelBtn">Отмена</button>
+          <button class="btn primary" id="nicknameSaveBtn">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       СКРИПТЫ
+  ========================================================== -->
+  <script src="js/modules/raidBoss.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/guards.js"></script>
+  <script src="js/skills/skills.js"></script>
+  <script src="js/modules/combat.js"></script>
+  <script src="js/modules/trader.js"></script>
+  <script src="js/modules/character.js"></script>
+  <script src="js/modules/outpost.js"></script>
+  <script src="events/winter/winter.js"></script>
+  <script src="js/modules/tunnel.js"></script>
+  <script src="js/modules/map.js"></script>
+  <script src="js/modules/ui.js"></script>
+  <script src="sound/sound.js"></script>
+  <script src="js/clan.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/story/storyData.js"></script>
+  <script src="js/story/storyEngine.js"></script>
+  <script src="js/modules/dialogs.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/responsive.js"></script>
+  <script src="events/winter/winterBoss.js"></script>
+
+
+</body>
+</html>

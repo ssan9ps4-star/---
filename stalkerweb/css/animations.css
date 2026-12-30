@@ -1,0 +1,219 @@
+/* =========================================================
+АНИМАЦИИ ПЕРСОНАЖЕЙ И БОССОВ (animations.css)
+========================================================= */
+
+/* --- 1. Квестовый НПС у палатки (спокойное покачивание) --- */
+@keyframes npc-sway {
+  0%, 100% {
+    transform: translateX(-50%) rotate(0deg) scaleY(1);
+  }
+  30% {
+    transform: translateX(-50%) rotate(-1.1deg) scaleY(1.005);
+  }
+  70% {
+    transform: translateX(-50%) rotate(1.1deg) scaleY(1.005);
+  }
+}
+
+/* --- 2. Многослойная анимация частей тела рейдового босса --- */
+.hr-boss-rig {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  margin: auto;
+  width: clamp(320px, 58vh, 540px);
+  height: clamp(320px, 58vh, 540px);
+  cursor: default;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 22px rgba(239, 68, 68, 0.38));
+  user-select: none;
+  z-index: 5;
+  backface-visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), filter 0.35s ease;
+  will-change: transform, filter;
+}
+
+.hr-boss-rig .boss-part {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.hr-boss-rig .part-body {
+  z-index: 1;
+  clip-path: polygon(
+    35% 32%, 41% 32%, 41% 41%, 66% 41%, 66% 32%, 72% 32%,
+    72% 76%, 85% 76%, 85% 100%, 15% 100%, 15% 56%, 35% 56%
+  );
+  transform-origin: 50% 95%;
+  animation: boss-torso-breathe 3.2s ease-in-out infinite;
+}
+
+.hr-boss-rig .part-left-arm {
+  z-index: 2;
+  clip-path: polygon(0% 10%, 40% 10%, 37% 58%, 0% 58%);
+  transform-origin: 36% 34%;
+  animation: boss-left-claw 2.6s ease-in-out infinite;
+}
+
+.hr-boss-rig .part-right-arm {
+  z-index: 2;
+  clip-path: polygon(68% 24%, 100% 24%, 100% 78%, 70% 78%);
+  transform-origin: 70% 34%;
+  animation: boss-right-arm 3.2s ease-in-out infinite;
+}
+
+.hr-boss-rig .part-head {
+  z-index: 3;
+  clip-path: polygon(39% 8%, 68% 8%, 67% 43%, 39% 43%);
+  transform-origin: 52% 36%;
+  animation: boss-head-snarl 2.8s ease-in-out infinite;
+}
+
+@keyframes boss-torso-breathe {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.035) scaleX(1.015); }
+}
+
+@keyframes boss-left-claw {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  45% { transform: rotate(-5.5deg) translateY(-4px); }
+  75% { transform: rotate(2deg) translateY(1px); }
+}
+
+@keyframes boss-right-arm {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(3.5deg) translateY(-3px); }
+}
+
+@keyframes boss-head-snarl {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  40% { transform: translate(-3px, 4px) rotate(-3deg) scale(1.03); }
+  70% { transform: translate(2px, -2px) rotate(1.5deg) scale(1.01); }
+}
+
+/* --- 3. Холст костра в лагере --- */
+.campfire-canvas {
+  position: absolute;
+  left: 56.5%;
+  top: 53%;
+  width: 260px;
+  height: 320px;
+  transform: translate(-50%, -82%);
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: screen;
+}
+
+/* --- 4. Анимация атаки и получения урона рейдового босса --- */
+.hr-boss-rig.boss-attacking {
+  animation: boss-lunge-attack 0.75s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+}
+
+.hr-boss-rig.boss-attacking .part-left-arm {
+  animation: boss-claw-slash 0.75s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+}
+
+.hr-boss-rig.boss-attacking .part-head {
+  animation: boss-head-bite 0.75s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+}
+
+.hr-boss-rig.hit-juicy {
+  animation: boss-smooth-hit 0.38s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+}
+
+@keyframes boss-lunge-attack {
+  0%   { transform: scale(1) translateY(0); }
+  30%  { transform: scale(0.96) translateY(8px); }
+  58%  { transform: scale(1.14) translateY(-10px); filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.8)); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes boss-claw-slash {
+  0%   { transform: rotate(0deg) scale(1); }
+  30%  { transform: rotate(15deg) translateY(-8px) scale(1.04); }
+  58%  { transform: rotate(-22deg) translate(12px, 18px) scale(1.12); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes boss-head-bite {
+  0%   { transform: translate(0, 0) scale(1); }
+  30%  { transform: translate(0, -5px) scale(0.98); }
+  58%  { transform: translate(-3px, 11px) scale(1.09); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes boss-smooth-hit {
+  0%   { transform: scale(1) translateX(0); filter: brightness(1); }
+  30%  { transform: scale(0.97) translateX(6px); filter: brightness(1.35) sepia(0.8) saturate(3) hue-rotate(-40deg); }
+  65%  { transform: scale(0.99) translateX(-3px); filter: brightness(1.15); }
+  100% { transform: scale(1) translateX(0); filter: brightness(1); }
+}
+
+/* --- 5. Анимации обычных мутантов (стойка, выпад, урон и вспышка) --- */
+.boss-holder {
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), filter 0.35s ease;
+  will-change: transform, filter;
+}
+
+.boss-holder:not(.defeated):not(.hit-juicy):not(.mutant-attacking) {
+  animation: mutant-prowl 2.4s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+.boss-holder.hit-juicy {
+  animation: mutant-smooth-hit 0.38s cubic-bezier(0.25, 1, 0.5, 1) forwards !important;
+}
+
+.boss-holder.mutant-attacking {
+  animation: mutant-lunge 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  z-index: 8;
+}
+
+@keyframes mutant-prowl {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0) scaleY(1) scaleX(1); }
+  50% { transform: translate(-50%, -50%) translateY(4px) scaleY(0.96) scaleX(1.03); }
+}
+
+@keyframes mutant-smooth-hit {
+  0%   { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+  30%  { transform: translate(calc(-50% + 6px), -50%) scale(0.97); filter: brightness(1.35) sepia(0.8) saturate(3) hue-rotate(-40deg); }
+  65%  { transform: translate(calc(-50% - 3px), -50%) scale(0.99); filter: brightness(1.15); }
+  100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+}
+
+@keyframes mutant-lunge {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.8));
+  }
+  25% {
+    transform: translate(-50%, -44%) scale(0.92);
+  }
+  52% {
+    transform: translate(-50%, -54%) scale(1.38);
+    filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.95)) brightness(1.2);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.8));
+  }
+}
+
+.boss-hit-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(220, 38, 38, 0.12) 30%, rgba(185, 28, 28, 0.72) 100%);
+  pointer-events: none;
+  z-index: 12;
+  animation: hit-vignette-fade 0.65s ease-out forwards;
+}
+
+@keyframes hit-vignette-fade {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}

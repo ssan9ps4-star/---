@@ -1,0 +1,278 @@
+/* =========================================================
+   МОДУЛЬ КЛАНОВ / ГРУППИРОВОК — ПОЛНОЭКРАННАЯ СЦЕНА (css/clan.css)
+========================================================= */
+.clan-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 82vh;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background: radial-gradient(circle at 50% 0%, #141911 0%, #090b08 100%) !important;
+  overflow: hidden;
+  color: #c8cbb6;
+}
+
+/* Компактный заголовок клана поверх сцены (только тег и название) */
+.clan-header-card {
+  position: relative;
+  z-index: 10;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: linear-gradient(155deg, rgba(16, 20, 12, 0.78), rgba(8, 10, 6, 0.85));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(132, 204, 22, 0.35);
+  border-top-color: rgba(251, 191, 36, 0.45);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+
+.clan-motto,
+.clan-header-meta,
+.clan-base-stage__badge {
+  display: none !important;
+}
+
+.clan-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #e7f7c8;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.clan-tag-badge {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* Полноэкранная панорамная сцена базы с топ-4 бойцами */
+.clan-base-stage {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  background:
+    radial-gradient(ellipse at 50% 62%, rgba(251, 146, 60, 0.18) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(6, 8, 5, 0.2) 0%, rgba(6, 8, 5, 0.08) 50%, rgba(6, 8, 5, 0.55) 100%),
+    url("../assets/img/bg/bg_clan_base.png") center/cover no-repeat !important;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.clan-scene-actor {
+  position: absolute;
+  transform: translateX(-50%) scale(var(--actor-scale, 1));
+  transform-origin: bottom center;
+  width: clamp(145px, 19vw, 220px) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  animation: clan-actor-idle 4.4s ease-in-out infinite;
+}
+
+@keyframes clan-actor-idle {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(var(--actor-scale, 1)); }
+  50% { transform: translateX(-50%) translateY(-1.5px) scale(var(--actor-scale, 1)); }
+}
+
+.clan-scene-actor.is-front {
+  bottom: 18% !important;
+}
+
+.clan-scene-actor.is-front .clan-scene-actor__doll {
+  filter: brightness(0.94) contrast(1.06) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.95));
+}
+
+.clan-scene-actor.is-back .clan-scene-actor__doll {
+  filter: brightness(0.78) contrast(0.96) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.9));
+}
+
+.clan-scene-actor__tag {
+  margin-bottom: 2px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(10, 13, 8, 0.88);
+  border: 1px solid rgba(132, 204, 22, 0.45);
+  text-align: center;
+  white-space: nowrap;
+  max-width: 135px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 3;
+}
+
+.clan-scene-actor.is-me .clan-scene-actor__tag {
+  border-color: #fbbf24;
+  background: rgba(32, 24, 8, 0.94);
+}
+
+.clan-scene-actor__name {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #e7f7c8;
+  line-height: 1.15;
+}
+
+.clan-scene-actor.is-me .clan-scene-actor__name {
+  color: #fde68a;
+}
+
+.clan-scene-actor__sub {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #a3e635;
+  line-height: 1.1;
+}
+
+.clan-scene-actor__doll {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  transform: scaleX(var(--actor-flip, 1));
+  z-index: 2;
+}
+
+.clan-scene-actor__base {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+.clan-scene-actor__shadow {
+  width: 72%;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 80%);
+  filter: blur(2px);
+  z-index: 1;
+}
+
+/* Нижний командный HUD поверх сцены: Казна + Состав */
+.clan-bottom-grid {
+  position: relative;
+  z-index: 10;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.clan-treasury-card,
+.clan-members-panel,
+.clan-create-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 13px;
+  background: linear-gradient(180deg, rgba(14, 18, 11, 0.86), rgba(8, 10, 6, 0.94));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(132, 204, 22, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+}
+
+.clan-create-card {
+  position: relative;
+  z-index: 10;
+}
+
+.clan-box-lbl {
+  font-family: 'Courier New', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #9ca38c;
+  letter-spacing: 0.05em;
+}
+
+.clan-treasury-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fde68a;
+  margin-top: 1px;
+}
+
+.clan-donate-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.clan-members-list,
+.clan-list-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 135px;
+  overflow-y: auto;
+}
+
+.clan-list-wrap {
+  position: relative;
+  z-index: 10;
+  max-height: 320px;
+}
+
+.clan-member-row,
+.clan-join-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(10, 13, 8, 0.85);
+  border: 1px solid rgba(132, 204, 22, 0.24);
+  border-radius: 7px;
+}
+
+.clan-member-row__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clan-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #57534e;
+  flex-shrink: 0;
+}
+
+.clan-dot.on {
+  background: #84cc16;
+  box-shadow: 0 0 8px #84cc16;
+}
+
+.clan-form-grid {
+  display: flex;
+  gap: 8px;
+}
+
